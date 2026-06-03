@@ -19,9 +19,9 @@ app.set("port", port);
  * Set up mongoose connection
  */
 const mongoose = require("mongoose");
-const dev_db_url =
-  "mongodb+srv://livia:120501@cluster0.qk4xuno.mongodb.net/?appName=Cluster0";
-const mongoDB = process.env.MONGODB_URI || dev_db_url;
+
+// Use MongoDB URL from Railway environment or fallback to local dev
+const mongoDB = process.env.MONGO_URL || "mongodb://localhost:27017/locallibrary";
 
 try {
   connectMongoose();
@@ -40,6 +40,10 @@ async function connectMongoose() {
   
   mongoose.connection.on('disconnected', () => {
     console.warn('MongoDB disconnected');
+  });
+
+  mongoose.connection.on('connected', () => {
+    console.log('MongoDB connected successfully');
   });
 }
 
@@ -112,3 +116,4 @@ function normalizePort(val) {
 
   return false;
 }
+

@@ -9,7 +9,8 @@
     "start": "node ./bin/www",
     "devstart": "nodemon ./bin/www",
     "serverstart": "DEBUG=express-locallibrary-tutorial:* npm run devstart",
-    "test": "node --test"
+    "test": "node --test",
+    "init-db": "node ./scripts/initializeCollections.js"
   },
   "dependencies": {
     "compression": "^1.8.0",
@@ -31,3 +32,4 @@
     "supertest": "^7.1.1"
   }
 }
+
