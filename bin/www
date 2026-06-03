@@ -29,6 +29,9 @@ const BookInstance = require("../models/bookinstance");
 // Use MongoDB URL from Railway environment or fallback to local dev
 const mongoDB = process.env.MONGO_URL || "mongodb://localhost:27017/locallibrary";
 
+console.log("MongoDB URL:", mongoDB ? "✓ Set" : "✗ Not set");
+console.log("Connecting to MongoDB...");
+
 try {
   connectMongoose();
 } catch (err) {
@@ -37,11 +40,22 @@ try {
 }
 
 async function connectMongoose() {
-  await mongoose.connect(mongoDB);
+  try {
+    await mongoose.connect(mongoDB, {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    
+    console.log("✓ MongoDB connected successfully");
+    initializeCollections();
+  } catch (err) {
+    console.error("✗ MongoDB connection error:", err.message);
+    // Don't exit, let the app run anyway
+  }
   
   // Add connection error handlers
   mongoose.connection.on('error', err => {
-    console.error('MongoDB connection error:', err);
+    console.error('MongoDB connection error:', err.message);
   });
   
   mongoose.connection.on('disconnected', () => {
@@ -49,8 +63,7 @@ async function connectMongoose() {
   });
 
   mongoose.connection.on('connected', () => {
-    console.log('MongoDB connected successfully');
-    initializeCollections();
+    console.log('MongoDB reconnected successfully');
   });
 }
 
@@ -94,7 +107,7 @@ async function initializeCollections() {
 
     console.log("✓ All collections initialized successfully!");
   } catch (err) {
-    console.error("Error initializing collections:", err);
+    console.error("Error initializing collections:", err.message);
   }
 }
 
@@ -146,6 +159,7 @@ function onListening() {
   var addr = server.address();
   var bind = typeof addr === "string" ? "pipe " + addr : "port " + addr.port;
   debug("Listening on " + bind);
+  console.log("Server listening on port " + port);
 }
 
 /**
