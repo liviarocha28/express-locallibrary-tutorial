@@ -34,7 +34,11 @@ app.use(cookieParser());
 app.use(
   helmet.contentSecurityPolicy({
     directives: {
+      "default-src": ["'self'"],
       "script-src": ["'self'", "cdn.jsdelivr.net"],
+      "style-src": ["'self'", "cdn.jsdelivr.net"],
+      "connect-src": ["'self'", "cdn.jsdelivr.net"],
+      "font-src": ["'self'", "cdn.jsdelivr.net"],
     },
   })
 );
@@ -64,3 +68,4 @@ app.use(function (err, req, res, next) {
 });
 
 module.exports = app;
+
